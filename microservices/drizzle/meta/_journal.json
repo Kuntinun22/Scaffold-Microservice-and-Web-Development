@@ -8,6 +8,13 @@
       "when": 1791368063589,
       "tag": "0000_equal_prodigy",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797880610190,
+      "tag": "0001_brainy_norman_osborn",
+      "breakpoints": true
     }
   ]
 }
