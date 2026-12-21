@@ -1,0 +1,4 @@
+[
+  {"id": "001","code": "NB-01","name": "Notebook","price": 12900,"isActive": true},
+  {"id": "002","code": "PN-02","name": "Pen","price": 2500,"isActive": true}
+]
