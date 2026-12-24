@@ -1,20 +1,14 @@
 <script lang="ts">
   import {
+    createWeek9Order,
+    type Week9OrderSuccess
+  } from '../../lib/api/week9OrdersClient';
+  import {
     isValidOrderQuantity,
     MAX_ORDER_QUANTITY,
     MIN_ORDER_QUANTITY,
     mockCatalog
   } from '../../lib/week8/mockCatalog';
-
-  type OrderSuccess = {
-    orderId: string;
-    productId: string;
-    productName: string;
-    quantity: number;
-    unitPriceBaht: number;
-    totalBaht: number;
-    status: string;
-  };
 
   type FormState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -22,7 +16,7 @@
   let quantityInput = $state('1');
   let formState = $state<FormState>('idle');
   let errorMessage = $state('');
-  let orderResult = $state<OrderSuccess | null>(null);
+  let orderResult = $state<Week9OrderSuccess | null>(null);
 
   async function submitOrder() {
     errorMessage = '';
@@ -44,35 +38,19 @@
 
     formState = 'submitting';
 
-    try {
-      const response = await fetch('/api/week8/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId,
-          quantity: parsedQuantity
-        })
-      });
+    const result = await createWeek9Order({
+      productId,
+      quantity: parsedQuantity
+    });
 
-      const data = (await response.json().catch(() => null)) as
-        | OrderSuccess
-        | { error?: string }
-        | null;
-
-      if (!response.ok || !data || !('totalBaht' in data)) {
-        formState = 'error';
-        errorMessage =
-          (data && 'error' in data && data.error) ||
-          `ส่งคำสั่งซื้อไม่สำเร็จ (HTTP ${response.status})`;
-        return;
-      }
-
-      orderResult = data;
+    if (result.kind === 'success') {
+      orderResult = result.order;
       formState = 'success';
-    } catch {
-      formState = 'error';
-      errorMessage = 'ไม่สามารถเชื่อมต่อ endpoint จำลองได้ กรุณาลองอีกครั้ง';
+      return;
     }
+
+    formState = 'error';
+    errorMessage = result.message;
   }
 
   async function handleSubmit(event: SubmitEvent) {
